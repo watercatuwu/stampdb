@@ -1,0 +1,75 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SidebarLayout from "@/layouts/sidebarLayout.astro";
+import { Icon } from "astro-icon/components";
+import StampsView from "@/components/vue/StampsView.vue";
+import FilterPopover from "@/components/vue/FilterPopover.vue";
+import Stamp from "@/components/vue/Stamp.vue";
+
+import { supabase } from "../db/supabase";
+
+const { data, error } = await supabase.from("stamps").select("*");
+
+//https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/
+---
+
+<Layout title="Stamps" description="Stamps">
+    <SidebarLayout>
+        <div class="flex-1 flex flex-col p-4 lg:p-8 gap-4">
+            <div class="flex items-center space-x-2">
+                <input
+                    v-model="searchQuery"
+                    type="text"
+                    class="input h-10"
+                    placeholder="Search..."
+                />
+                <button type="button" class="btn-lg">
+                    <span
+                        class="iconify-inline"
+                        data-icon="pixelarticons:add-box"></span>
+                    新印章
+                </button>
+                <div role="group" class="button-group">
+                    <button
+                        type="button"
+                        class="btn-lg-icon-outline"
+                        data-tooltip="網格排列"
+                        data-side="bottom"
+                        data-align="end"
+                    >
+                        <span
+                            class="iconify-inline"
+                            data-icon="material-symbols:grid-view-outline"
+                        ></span>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-lg-icon-outline"
+                        data-tooltip="列表排列"
+                        data-side="bottom"
+                        data-align="end"
+                        disabled
+                    >
+                        <span
+                            class="iconify-inline"
+                            data-icon="material-symbols:menu"></span>
+                    </button>
+                    <FilterPopover />
+                </div>
+            </div>
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2"
+            >
+                {
+                    data.map((item) => (
+                        <Stamp
+                            id={item.id}
+                            title={item.stampid}
+                            imageUrl={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${item.stampimg}`}
+                        />
+                    ))
+                }
+            </div>
+        </div>
+    </SidebarLayout></Layout
+>

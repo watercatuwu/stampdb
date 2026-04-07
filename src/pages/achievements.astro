@@ -1,0 +1,19 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SidebarLayout from "@/layouts/sidebarLayout.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<Layout title="Achievements" description="Achievements">
+    <SidebarLayout>
+        <div class="flex-1 flex flex-col gap-4 p-4 lg:p-8">
+            <div class="flex items-center space-x-2">
+                <input type="text" class="input h-10" placeholder="Search..." />
+                <button type="button" class="btn-lg">
+                    <Icon name="pixelarticons:trophy" />
+                    提交成就
+                </button>
+            </div>
+        </div>
+    </SidebarLayout>
+</Layout>

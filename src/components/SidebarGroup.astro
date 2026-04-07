@@ -1,0 +1,44 @@
+---
+import { Icon } from "astro-icon/components";
+const { groups } = Astro.props;
+---
+
+{
+    groups.map((group) => (
+        <div role="group" aria-labelledby={`group-label-${group.label}`}>
+            <h3 id={`group-label-${group.label}`}>{group.label}</h3>
+            <ul>
+                {group.items.map((item) => (
+                    <li>
+                        {item.submenu ? (
+                            <details id={`submenu-${item.label}`}>
+                                <summary
+                                    aria-controls={`submenu-content-${item.label}`}
+                                    class="flex items-center gap-2"
+                                >
+                                    {item.icon && <Icon name={item.icon} />}
+                                    {item.label}
+                                </summary>
+                                <ul id={`submenu-content-${item.label}`}>
+                                    {item.submenu.map((subitem) => (
+                                        <li>
+                                            <a href={subitem.href} class="flex items-center gap-2">
+                                                {subitem.icon && <Icon name={subitem.icon} />}
+                                                <span>{subitem.label}</span>
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
+                        ) : (
+                            <a href={item.href} class="flex items-center gap-2">
+                                {item.icon && <Icon name={item.icon} />}
+                                <span>{item.label}</span>
+                            </a>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    ))
+}

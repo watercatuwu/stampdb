@@ -1,0 +1,27 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<button
+    id="DarkModeSwitch"
+    class="btn-sm-icon-secondary"
+    aria-label="Toggle dark mode"
+    data-tooltip="切換主題"
+    data-side="bottom"
+    data-align="end"
+>
+    <Icon name="pixelarticons:moon" class="w-4 h-4 dark:hidden block" />
+    <Icon name="pixelarticons:sun-alt" class="w-4 h-4 dark:block hidden" />
+</button>
+
+<script>
+    const button = document.querySelector("#DarkModeSwitch");
+    button.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        if (document.documentElement.classList.contains("dark")) {
+            localStorage.setItem("theme", "dark");
+        } else {
+            localStorage.setItem("theme", "light");
+        }
+    });
+</script>

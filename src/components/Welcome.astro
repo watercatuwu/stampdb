@@ -1,0 +1,22 @@
+---
+import { Icon } from 'astro-icon/components'
+
+import { supabase } from '../db/supabase';
+
+const { count, error } = await supabase
+  .from('stamps')
+  .select('*', { count: 'exact', head: true });
+---
+
+<div class="flex flex-col items-center justify-center gap-4 flex-1">
+	<Icon name="pixelarticons:downasaur" class="w-16 h-16 lg:w-24 lg:h-24" />
+    <h1 class="text-3xl lg:text-5xl font-bold font-Cubic11">Welcome to StampDB!</h1>
+	<div>
+		<p class="text-lg text-neutral-800 dark:text-neutral-200 whitespace-pre text-center font-Cubic11">你的集章好夥伴</p>
+		<p class="text-lg text-neutral-800 dark:text-neutral-200 whitespace-pre text-center font-Cubic11">資料庫已收集{count}個印章</p>
+	</div>
+	<a href="/get-started" class="btn-lg text-xl font-Cubic11">
+		<Icon name="pixelarticons:chevron-right" class="w-4 h-4" />
+		Get Started
+	</a>
+</div>

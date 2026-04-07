@@ -1,0 +1,150 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SidebarLayout from "@/layouts/sidebarLayout.astro";
+import { Icon } from "astro-icon/components";
+
+const mapStyles = [
+    {
+        name: "OpenStreetMap",
+        url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    },
+    {
+        name: "Carto Light",
+        url: "https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; CARTO'
+    },
+    {
+        name: "Carto Dark",
+        url: "https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; CARTO'
+    },
+    {
+        name: "Carto Voyager",
+        url: "https://cartodb-basemaps-{s}.global.ssl.fastly.net/rastertiles/voyager/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; CARTO'
+    },
+    {
+        name: "Stadia Alidade Smooth",
+        url: "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    {
+        name: "Stadia Alidade Smooth Dark",
+        url: "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    {
+        name: "Stadia Alidade Bright",
+        url: "https://tiles.stadiamaps.com/tiles/alidade_bright/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    {
+        name: "Stadia Outdoors",
+        url: "https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    {
+        name: "Stadia OSM Bright",
+        url: "https://tiles.stadiamaps.com/tiles/osm_bright/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    {
+        name: "Stadia watercolor",
+        url: "https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.png",
+        copyright: '&copy; <a href="https://www.openstreetmap.org/copyright"> OpenStreetMap</a> contributors &copy; Stadia Maps'
+    },
+    
+]
+---
+
+
+<Layout title="Map" description="Map">
+    <SidebarLayout>
+        <div class="relative flex-1 flex flex-col">
+            <div class="absolute top-2 right-2 z-999">
+                <div id="demo-popover" class="popover">
+                    <button
+                        id="demo-popover-trigger"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="demo-popover-popover"
+                        class="btn-icon-secondary"
+                    >
+                    <Icon name="material-symbols:settings" />
+                    </button
+                    >
+                    <div
+                        id="demo-popover-popover"
+                        data-popover
+                        aria-hidden="true"
+                        data-side="bottom"
+                        data-align="end"
+
+                        class="w-80 border border-neutral-300 dark:border-neutral-700"
+                    >
+                        <div class="grid gap-4">
+                            <header class="grid gap-1.5">
+                                <h4 class="leading-none font-medium">
+                                    地圖設定
+                                </h4>
+                                <p class="text-muted-foreground text-sm">
+                                    Style of the map tiles.
+                                </p>
+                            </header>
+                            <div class="flex flex-col gap-2">
+                                <select id="mapStyleSelect" class="select w-full">
+                                    {mapStyles.map((style) => (
+                                        <option value={JSON.stringify(style)}>{style.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="map" class="flex-1 w-full"></div>
+        </div>
+    </SidebarLayout>
+</Layout>
+
+<script>
+    let map = L.map("map").setView(
+        [24.956298627586687, 121.21890820694551],
+        11,
+    );
+
+    let tileLayer: L.TileLayer;
+
+    const mapStyleSelect = document.getElementById("mapStyleSelect") as HTMLSelectElement;
+
+    const savedStyle = localStorage.getItem("mapStyle");
+    if (savedStyle) {
+        const style = JSON.parse(savedStyle);
+        tileLayer = L.tileLayer(style.url, {
+            maxZoom: 19,
+            attribution: style.copyright,
+        }).addTo(map);
+
+        mapStyleSelect.value = savedStyle;
+
+    } else {
+        tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+    }
+
+    mapStyleSelect.addEventListener("change", function (event) {
+        const style = JSON.parse(event.target.value);
+        if (tileLayer) {
+            map.removeLayer(tileLayer);
+        }
+        tileLayer = L.tileLayer(style.url, {
+            maxZoom: 19,
+            attribution: style.copyright,
+        }).addTo(map);
+
+        localStorage.setItem("mapStyle", event.target.value);
+    });
+</script>

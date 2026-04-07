@@ -1,0 +1,17 @@
+---
+import CollectionsView from "@/components/vue/CollectionsView.vue";
+import Layout from "@/layouts/Layout.astro";
+import SidebarLayout from "@/layouts/sidebarLayout.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<Layout title="Collections" description="Collections">
+    <SidebarLayout>
+        <div class="flex-1 flex flex-col gap-4 p-4 lg:p-8">
+            <CollectionsView client:only="vue" />
+        </div>
+    </SidebarLayout>
+</Layout>
+
+<script>
+</script>

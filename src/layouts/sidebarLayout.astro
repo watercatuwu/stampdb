@@ -1,0 +1,132 @@
+---
+import DarkModeSwitch from "../components/DarkModeSwitch.astro";
+import { Icon } from "astro-icon/components";
+import SidebarGroup from "../components/SidebarGroup.astro";
+
+const sidebarGroups = [
+    {
+        label: "Getting Started",
+        items: [
+            {
+                label: "使用指南",
+                href: "/get-started",
+                icon: "pixelarticons:book-open",
+            }
+        ],
+    },
+    {
+        label: "General",
+        items: [
+            {
+                label: "地圖",
+                href: "/maps",
+                icon: "pixelarticons:map-pin",
+            },
+            {
+                label: "集章本",
+                href: "/collections",
+                icon: "pixelarticons:book",
+            },
+            {
+                label: "印章圖鑑",
+                href: "/stamps",
+                icon: "pixelarticons:archive",
+            },
+            {
+                label: "成就",
+                href: "/achievements",
+                icon: "pixelarticons:trophy",
+            },
+            {
+                label: "探索",
+                href: "/explore",
+                icon: "pixelarticons:globe",
+            },
+            {
+                label: "設定",
+                icon: "pixelarticons:sliders-2",
+                submenu: [
+                    {
+                        label: "偏好設定",
+                        href: "/settings/preferences",
+                    },
+                    {
+                        label: "帳號",
+                        href: "/settings/account",
+                    }
+                ],
+            },
+        ],
+    },
+];
+---
+
+<aside class="sidebar z-9999" data-side="left" aria-hidden="false">
+    <nav
+        class="border border-neutral-200 dark:border-neutral-800 transition-colors duration-150 ease-in-out"
+        aria-label="Sidebar navigation"
+    >
+        <header class="p-4">
+            <h1 class="text-xl flex items-center gap-2 font-Cubic11">
+                <Icon name="pixelarticons:downasaur" />
+                StampDB
+                <span class="badge text-xs"> WIP </span>
+            </h1>
+        </header>
+        <section class="scrollbar">
+            <SidebarGroup groups={sidebarGroups} />
+        </section>
+        <footer class="p-4">
+            <div class="flex gap-2 items-center justify-between">
+                <div class="flex gap-2 items-center">
+                    <Icon name="pixelarticons:downasaur" class="w-8 h-8" />
+                    <h1>watercatuwu</h1>
+                </div>
+                <button
+                    type="button"
+                    class="btn-sm-icon-destructive"
+                    data-tooltip="Logout"
+                    data-side="top"
+                    data-align="start"
+                >
+                    <Icon name="pixelarticons:logout" />
+                </button>
+            </div>
+        </footer>
+    </nav>
+</aside>
+
+<main class="relative flex flex-col min-h-screen">
+    <nav
+        class="sticky top-0 left-0 right-0 px-4 h-14 z-9999 bg-white backdrop-blur-sm dark:bg-neutral-950 border-b border-neutral-200 dark:border-neutral-800 transition-colors duration-150 ease-in-out"
+    >
+        <div class="flex justify-between items-center h-full">
+            <button
+                type="button"
+                class="btn-sm-icon-ghost"
+                data-tooltip="開關選單"
+                data-side="bottom"
+                data-align="start"
+                onclick="document.dispatchEvent(new CustomEvent('basecoat:sidebar'));"
+            >
+                <Icon name="pixelarticons:downasaur" />
+            </button>
+            <div class="flex gap-2 items-center">
+                <DarkModeSwitch />
+                <a
+                    href="https://github.com/watercatuwu"
+                    class="btn-sm-icon text-lg"
+                    target="_blank"
+                    rel="noopener"
+                    rel="noreferrer"
+                    data-tooltip="給個星星><"
+                    data-side="bottom"
+                    data-align="end"
+                >
+                    <Icon name="pixelarticons:github" />
+                </a>
+            </div>
+        </div>
+    </nav>
+    <slot />
+</main>

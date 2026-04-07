@@ -1,0 +1,25 @@
+---
+import { Icon } from 'astro-icon/components'
+import DarkModeSwitch from '../components/DarkModeSwitch.astro'
+---
+
+<nav class="p-4 fixed top-0 left-0 right-0 z-10 bg-neutral-100/80 backdrop-blur-sm dark:bg-neutral-950/80 transition-colors duration-150 ease-in-out">
+    <div class="flex justify-between items-center container mx-auto">
+        <h1 class="text-2xl lg:text-3xl flex items-center gap-2 font-Cubic11">
+            <Icon name="pixelarticons:downasaur" />
+                StampDB 
+            <span class="badge">
+                WIP
+            </span>
+        </h1>
+        <div class="flex gap-2 items-center">
+            <a href="/get-started" class="btn-sm-primary text-lg hidden lg:flex font-Cubic11">
+                Get Started
+            </a>
+            <DarkModeSwitch />
+            <a href="https://github.com/watercatuwu" class="btn-sm-icon text-lg" target="_blank" rel="noopener" rel="noreferrer">
+                <Icon name="pixelarticons:github" class="w-4 h-4" />
+            </a>
+        </div>
+    </div>
+</nav>
