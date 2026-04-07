@@ -5,9 +5,12 @@ import vue from '@astrojs/vue';
 import icon from 'astro-icon';
 import { fileURLToPath } from 'node:url';
 
+import cloudflare from '@astrojs/cloudflare';
+
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+
   vite: {
     plugins: [tailwindcss()],
     resolve: {
@@ -17,5 +20,6 @@ export default defineConfig({
     },
   },
 
-  integrations: [vue(), icon()]
+  integrations: [vue(), icon()],
+  adapter: cloudflare()
 });
