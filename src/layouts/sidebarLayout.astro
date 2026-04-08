@@ -5,27 +5,12 @@ import SidebarGroup from "../components/SidebarGroup.astro";
 
 const sidebarGroups = [
     {
-        label: "Getting Started",
-        items: [
-            {
-                label: "使用指南",
-                href: "/get-started",
-                icon: "pixelarticons:book-open",
-            }
-        ],
-    },
-    {
         label: "General",
         items: [
             {
                 label: "地圖",
                 href: "/maps",
                 icon: "pixelarticons:map-pin",
-            },
-            {
-                label: "集章本",
-                href: "/collections",
-                icon: "pixelarticons:book",
             },
             {
                 label: "印章圖鑑",
@@ -38,21 +23,12 @@ const sidebarGroups = [
                 icon: "pixelarticons:trophy",
             },
             {
-                label: "探索",
-                href: "/explore",
-                icon: "pixelarticons:globe",
-            },
-            {
                 label: "設定",
                 icon: "pixelarticons:sliders-2",
                 submenu: [
                     {
                         label: "偏好設定",
                         href: "/settings/preferences",
-                    },
-                    {
-                        label: "帳號",
-                        href: "/settings/account",
                     }
                 ],
             },

@@ -4,14 +4,13 @@ import SidebarLayout from "@/layouts/sidebarLayout.astro";
 import { Icon } from "astro-icon/components";
 import StampsView from "@/components/vue/StampsView.vue";
 import FilterPopover from "@/components/vue/FilterPopover.vue";
-import Stamp from "@/components/vue/Stamp.vue";
 
 import { supabase } from "../db/supabase";
 
 const { data, error } = await supabase
     .from("stamps")
     .select("*")
-    .order("stampid", { ascending: false });
+    .order("latitude", { ascending: false });
 
 //https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/
 ---
@@ -26,39 +25,13 @@ const { data, error } = await supabase
                     class="input h-10"
                     placeholder="Search..."
                 />
-                <button type="button" class="btn-lg" disabled>
+                <button type="button" class="btn-lg hidden" disabled>
                     <span
                         class="iconify-inline"
                         data-icon="pixelarticons:add-box"></span>
                     新印章
                 </button>
-                <div role="group" class="button-group">
-                    <button
-                        type="button"
-                        class="btn-lg-icon-outline"
-                        data-tooltip="網格排列"
-                        data-side="bottom"
-                        data-align="end"
-                    >
-                        <span
-                            class="iconify-inline"
-                            data-icon="material-symbols:grid-view-outline"
-                        ></span>
-                    </button>
-                    <button
-                        type="button"
-                        class="btn-lg-icon-outline"
-                        data-tooltip="列表排列"
-                        data-side="bottom"
-                        data-align="end"
-                        disabled
-                    >
-                        <span
-                            class="iconify-inline"
-                            data-icon="material-symbols:menu"></span>
-                    </button>
-                    <!-- <FilterPopover /> -->
-                </div>
+                
             </div>
             <div
                 class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2"
@@ -67,13 +40,19 @@ const { data, error } = await supabase
                     data.map((item) => (
                         <div 
                             class="stamp-item"
+                            data-id={item.stampid.toLowerCase()}
                             data-title={(item.alias ?? item.stampid).toLowerCase()}
+                            data-tags={JSON.stringify(item.tags)}
                             >
-                            <Stamp
-                                id={item.stampid}
-                                title={item.alias ?? item.stampid}
-                                imageUrl={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${item.stampimg}`}
-                            />
+                            <a href={`/stamp/${item.stampid}`}>
+                                <div class="rounded-lg p-4 pb-0 flex flex-col gap-2 hover:bg-neutral-200 dark:hover:bg-neutral-800 cursor-pointer transition-colors duration-150">
+                                    <img loading=lazy src={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${item.stampimg}`} alt="Stamp Image" class="rounded-lg object-cover aspect-square">
+                                    <div class="flex flex-col justify-center text-center items-center">
+                                        <p class="">{item.alias ?? item.stampid}</p>
+                                        <p class="text-sm text-neutral-500 dark:text-neutral-400">{item.stampid}</p>
+                                    </div>
+                                </div>
+                            </a>
                         </div>
                     ))
                 }
@@ -89,15 +68,21 @@ const items = document.querySelectorAll('.stamp-item');
 const url = new URL(window.location.href);
 input.value = url.searchParams.get("search") || "";
 
-const stampItemStyleUpdate = (keyword: Text) => {
-    items.forEach(item => {
-    const title = item.dataset.title;
+const tagsIncludeKeyword = (keyword: string, tags: string[]) => {
+    return tags.some(t => t.includes(keyword)); //some會返回第一個符合條件的布林值
+}
 
-    if (title.includes(keyword)) {
-      item.style.display = '';
-    } else {
-      item.style.display = 'none';
-    }
+const stampItemStyleUpdate = (keyword: string) => {
+    items.forEach(item => {
+        const stampid = item.dataset.id
+        const title = item.dataset.title;
+        const tags = JSON.parse(item.dataset.tags);
+
+        if (title.includes(keyword) || stampid.includes(keyword) || tagsIncludeKeyword(keyword, tags)) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
   });
 }
 
