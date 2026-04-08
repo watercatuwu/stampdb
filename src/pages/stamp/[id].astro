@@ -1,82 +1,40 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SidebarLayout from "@/layouts/sidebarLayout.astro";
+import Map from "@/components/vue/Map.vue";
 import CollectionStampsView from "@/components/vue/CollectionStampsView.vue";
 
+import { supabase } from "@/db/supabase";
+import { DateTime } from "luxon"
+import { isRenderTemplateResult } from "astro/runtime/server/render/astro/render-template.js";
+
 const { id } = Astro.params;
+const { data, error } = await supabase.from("stamps").select("*").eq("stampid", id).single();
+
+
+const IsoString = data.created_at
+const created_at_string = DateTime.fromISO(IsoString).toLocal().toLocaleString()
 ---
 
-<Layout title={`Stamp ${id}`} description={`Stamp ${id}`}>
+<Layout title={data.alias} description={data.alias}>
     <SidebarLayout>
         <div class="flex-1 flex flex-col gap-4 p-4 lg:p-8">
-            <!-- Breadcrumbs -->
-            <ol
-                class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5 text-neutral-500 dark:text-neutral-400"
-            >
-                <li class="inline-flex items-center gap-1.5">
-                    <a
-                        href="/collections"
-                        class="hover:text-black dark:hover:text-white transition-colors"
-                        >集章本</a
-                    >
-                </li>
-                <li>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="size-3.5"><path d="m9 18 6-6-6-6"></path></svg
-                    >
-                </li>
-                <li class="inline-flex items-center gap-1.5">
-                    <a
-                        href="/collection/1"
-                        class="hover:text-black dark:hover:text-white transition-colors"
-                        >Collection {id}</a
-                    >
-                </li>
-                <li>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="size-3.5"><path d="m9 18 6-6-6-6"></path></svg
-                    >
-                </li>
-                <li
-                    class="inline-flex items-center gap-1.5 text-black dark:text-white"
-                >
-                    <a href="#">Stamp {id}</a>
-                </li>
-            </ol>
             <div class="flex flex-col lg:flex-row-reverse">
                 <aside
                     class="h-fit w-full lg:w-1/4 mb-8 bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 shadow rounded-xl flex flex-col overflow-hidden"
                 >
                     <h1
-                        class="flex items-center justify-center h-14 text-lg font-bold"
+                        class="flex items-center justify-center h-14 text-lg font-bold border-b dark:border-neutral-700 border-neutral-300"
                     >
-                        印章 {id}
+                        {data.alias}
                     </h1>
                     <img
-                        src="/ogu1.jpg"
+                        src={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${data.stampimg}`}
                         alt="Stamp Image"
-                        class="object-cover aspect-square w-full"
+                        class="object-cover w-full"
                     />
                     <h1
-                        class="flex items-center justify-center h-10 font-bold dark:bg-white bg-neutral-900 border dark:border-neutral-300 border-neutral-700 text-neutral-50 dark:text-neutral-950"
+                        class="flex items-center justify-center h-10 font-bold border-y dark:border-neutral-700 border-neutral-300"
                     >
                         基本資料
                     </h1>
@@ -85,12 +43,17 @@ const { id } = Astro.params;
                             <tr>
                                 <td class="font-medium w-1/3 py-2 px-4">位置</td
                                 >
-                                <td class="w-2/3 py-2 px-4">桃園市中壢區</td>
+                                <td class="w-2/3 py-2 px-4">{data.city}{data.district}</td>
                             </tr>
                             <tr>
-                                <td class="font-medium w-1/3 py-2 px-4">位置</td
+                                <td class="font-medium w-1/3 py-2 px-4">獲取方式</td
                                 >
-                                <td class="w-2/3 py-2 px-4">桃園市中壢區</td>
+                                <td class="w-2/3 py-2 px-4 whitespace-pre">{data.obtaining_method}</td>
+                            </tr>
+                            <tr>
+                                <td class="font-medium w-1/3 py-2 px-4">創建日期</td
+                                >
+                                <td id="created_at" class="w-2/3 py-2 px-4">{created_at_string}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -98,30 +61,24 @@ const { id } = Astro.params;
                 <main class="w-full lg:w-3/4 flex flex-col gap-4">
                     <!-- header -->
                     <div>
-                        <h1 class="text-3xl lg:text-4xl font-bold">印章 {id}</h1>
+                        <h1 class="text-3xl lg:text-4xl font-bold">{data.alias}</h1>
                         <p class="text-neutral-500 dark:text-neutral-400">
                             Last updated: {new Date().toLocaleDateString()}
                         </p>
                         <!-- tags -->
                         <div class="mt-4 flex items-center gap-2">
-                            <span class="badge text-sm">桃園</span>
-                            <span class="badge text-sm">台鐵</span>
-                            <span class="badge text-sm">車站</span>
+                            {
+                                data.tags?.map((t:string)=>(
+                                    <span class="badge text-sm">{t}</span>
+                                ))
+                            }
                         </div>
                     </div>
                     
                     <h2 class="text-2xl font-semibold mt-4">簡介</h2>
-                    <p>簡介簡介簡介</p>
-                    <h2 class="text-2xl font-semibold mt-4">詳細資訊</h2>
-                    <p>服務台位置</p>
-                    <img
-                        src="/ogu1.jpg"
-                        alt="Service Counter Location"
-                        class="rounded-lg object-cover w-full lg:w-2/3 aspect-4/3"
-                    />
+                    <p class="whitespace-pre">{data.description}</p>
                     <h2 class="text-2xl font-semibold mt-4">地圖</h2>
-                    <div id="map" class="w-full lg:w-2/3 aspect-4/3 rounded-lg"></div>
-
+                    <Map class="w-full lg:w-2/3 aspect-4/3 rounded-lg" latitude={data.latitude} longitude={data.longitude} scale={15} client:only="vue" />
                     <!-- Relate Stamps -->
                     <h2 class="text-2xl font-semibold mt-4">相關印章</h2>
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -143,30 +100,3 @@ const { id } = Astro.params;
         </div>
     </SidebarLayout>
 </Layout>
-
-<script>
-    let map = L.map("map").setView(
-        [24.956298627586687, 121.21890820694551],
-        11,
-    );
-
-    let tileLayer: L.TileLayer;
-
-    const savedStyle = localStorage.getItem("mapStyle");
-    if (savedStyle) {
-        const style = JSON.parse(savedStyle);
-        tileLayer = L.tileLayer(style.url, {
-            maxZoom: 19,
-            attribution: style.copyright,
-        }).addTo(map);
-    } else {
-        tileLayer = L.tileLayer(
-            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            {
-                maxZoom: 19,
-                attribution:
-                    '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            },
-        ).addTo(map);
-    }
-</script>

@@ -8,22 +8,25 @@ import Stamp from "@/components/vue/Stamp.vue";
 
 import { supabase } from "../db/supabase";
 
-const { data, error } = await supabase.from("stamps").select("*");
+const { data, error } = await supabase
+    .from("stamps")
+    .select("*")
+    .order("stampid", { ascending: false });
 
 //https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/
 ---
 
-<Layout title="Stamps" description="Stamps">
+<Layout title="印章圖鑑" description="印章圖鑑(只有我收集過的><)">
     <SidebarLayout>
         <div class="flex-1 flex flex-col p-4 lg:p-8 gap-4">
             <div class="flex items-center space-x-2">
                 <input
-                    v-model="searchQuery"
+                    id="searchQuery"
                     type="text"
                     class="input h-10"
                     placeholder="Search..."
                 />
-                <button type="button" class="btn-lg">
+                <button type="button" class="btn-lg" disabled>
                     <span
                         class="iconify-inline"
                         data-icon="pixelarticons:add-box"></span>
@@ -54,7 +57,7 @@ const { data, error } = await supabase.from("stamps").select("*");
                             class="iconify-inline"
                             data-icon="material-symbols:menu"></span>
                     </button>
-                    <FilterPopover />
+                    <!-- <FilterPopover /> -->
                 </div>
             </div>
             <div
@@ -62,14 +65,65 @@ const { data, error } = await supabase.from("stamps").select("*");
             >
                 {
                     data.map((item) => (
-                        <Stamp
-                            id={item.id}
-                            title={item.stampid}
-                            imageUrl={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${item.stampimg}`}
-                        />
+                        <div 
+                            class="stamp-item"
+                            data-title={(item.alias ?? item.stampid).toLowerCase()}
+                            >
+                            <Stamp
+                                id={item.stampid}
+                                title={item.alias ?? item.stampid}
+                                imageUrl={`https://aolhgpvjytmpdjwhwraj.supabase.co/storage/v1/object/public/stampImg/${item.stampimg}`}
+                            />
+                        </div>
                     ))
                 }
             </div>
         </div>
-    </SidebarLayout></Layout
->
+    </SidebarLayout>
+</Layout>
+
+<script>
+const input = document.getElementById('searchQuery') as HTMLInputElement;
+const items = document.querySelectorAll('.stamp-item');
+
+const url = new URL(window.location.href);
+input.value = url.searchParams.get("search") || "";
+
+const stampItemStyleUpdate = (keyword: Text) => {
+    items.forEach(item => {
+    const title = item.dataset.title;
+
+    if (title.includes(keyword)) {
+      item.style.display = '';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+}
+
+const keyword = input.value.toLowerCase();
+stampItemStyleUpdate(keyword)
+
+input.addEventListener('input', (e) => {
+  const keyword = e.target.value.toLowerCase();
+
+  const url = new URL(window.location.href);
+
+  if (keyword!=="") {
+    url.searchParams.set('search', keyword);
+  } else {
+    url.searchParams.delete('search');
+  }
+  
+  history.replaceState({}, "", url);
+
+  stampItemStyleUpdate(keyword)
+});
+
+
+// 監聽瀏覽器翻頁
+window.addEventListener("popstate", () => {
+    const url = new URL(window.location.href);
+    input.value = url.searchParams.get("search") || "";
+});
+</script>
