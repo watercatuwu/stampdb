@@ -8,13 +8,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "npm run build && wrangler dev",
-    "astro": "astro",
-    "generate-types": "wrangler types",
-    "deploy": "npm run build && wrangler deploy"
+    "preview": "astro preview",
+    "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^13.1.7",
+    "@astrojs/cloudflare": "^13.1.8",
+    "@astrojs/vercel": "^10.0.4",
     "@astrojs/vue": "^6.0.1",
     "@iconify-json/material-symbols": "^1.2.65",
     "@iconify-json/pixelarticons": "^1.2.4",
@@ -26,9 +25,6 @@
     "luxon": "^3.7.2",
     "tailwindcss": "^4.2.2",
     "vue": "^3.5.31"
-  },
-  "devDependencies": {
-    "wrangler": "^4.81.0"
   },
   "overrides": {
     "vite": "^7"

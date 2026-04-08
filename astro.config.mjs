@@ -5,7 +5,7 @@ import vue from '@astrojs/vue';
 import icon from 'astro-icon';
 import { fileURLToPath } from 'node:url';
 
-import cloudflare from '@astrojs/cloudflare';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,5 +21,5 @@ export default defineConfig({
   },
 
   integrations: [vue(), icon()],
-  adapter: cloudflare()
+  adapter: vercel(),
 });
